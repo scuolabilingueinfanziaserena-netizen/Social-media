@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scuola Bilingue Infanzia Serena | Link Social</title>
+    <!-- Caricamento Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter da Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body id="page-body" class="min-h-screen flex items-center justify-center p-4 sm:p-6 transition-all duration-500 bg-gradient-to-br from-slate-100 via-purple-100 to-blue-100 text-slate-900 antialiased selection:bg-purple-500/20">
+
+    <!-- Pulsante discreto "Modifica" per aprire il pannello di personalizzazione -->
+    <button id="open-editor-btn" type="button" aria-label="Modifica pagina e link" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/10 hover:bg-slate-900/20 backdrop-blur-md border border-slate-900/15 text-xs sm:text-sm font-medium text-slate-900 shadow-sm transition-all duration-200 active:scale-95">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>Modifica</span>
+    </button>
+
+    <!-- Notifica Toast -->
+    <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-emerald-600 text-white font-medium text-sm shadow-2xl opacity-0 pointer-events-none translate-y-4 transition-all duration-300">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="toast-message">Modifiche salvate!</span>
+    </div>
+
+    <!-- Card Principale Link-in-Bio -->
+    <main class="w-full max-w-md mx-auto">
+        <div id="profile-card" class="relative overflow-hidden rounded-3xl bg-white/80 backdrop-blur-xl border border-white shadow-xl p-6 sm:p-8 text-center transition-all duration-300">
+
+            <!-- Sezione Foto Profilo -->
+            <div class="relative mx-auto w-24 h-24 sm:w-28 sm:h-28 mb-4 rounded-full p-1 bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 shadow-xl">
+                <div class="w-full h-full rounded-full overflow-hidden bg-slate-800 flex items-center justify-center relative">
+                    <img id="display-avatar-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAEAAQADASIAAhEBAxEB/8QAHQABAAICAwEBAAAAAAAAAAAAAAcIAQYEBQkDAv/EAFIQAAECBQEEBAcMBwUHAwUAAAECAwAEBQYRBxIhMUEIE1FhFBgiMnGBsRVCVVZydJGSlaHS0xYjN1JissIzNDU2ghckQ1N2s8FG0fAlRFRj4f/EABwBAAEFAQEBAAAAAAAAAAAAAAACAwQFBgEHCP/EADgRAAEDAgQCBggGAwEBAAAAAAEAAgMEEQUSITFBcQYTIlFhsTIzNHKBocHwIzWR0eHxBxRCFWL/2gAMAwEAAhEDEQA/AKZQj0j8UzRT4An/ALTe/FDxTNFPgGofab34oELzchHpH4pminwDUPtN78UPFM0U+Aah9pvfigQvNyEekfimaKfANQ+03vxQ8UzRT4BqH2m9+KBC83IR6R+KZop8A1D7Te/FDxTNFPgGofab34oELzchHpH4pminwDUPtN78UPFM0U+Aah9pvfigQvNyEekfimaKfANQ+03vxQ8UzRT4BqH2m9+KBC83IR6R+KZop8A1D7Te/FDxTNFPgGofab34oELzchHpH4pminwDUPtN78UPFM0U+Aah9pvfigQvNyEekfimaKfANQ+03vxQ8UzRT4BqH2m9+KBC83IR6R+KZop8A1D7Te/FDxTNFPgGofab34oELzchHpH4pminwDUPtN78UPFM0U+Aah9pvfigQvNyEekfimaKfANQ+03vxQ8UzRT4BqH2m9+KBC83IR6R+KZop8A1D7Te/FDxTNFPgGofab34oELzchHpH4pminwDUPtN78UPFM0U+Aah9pvfigQvNyEekfimaKfANQ+03vxQ8UzRT4BqH2m9+KBC83IR6R+KZop8A1D7Te/FDxTNFPgGofab34oELzchHpH4pminwDUPtN78UPFM0U+Aah9pvfigQvNyEekfimaKfANQ+03vxQ8UzRT4BqH2m9+KBC83IR6R+KZop8A1D7Te/FDxTNFPgGofab34oELzchHpH4pminwDUPtN78UPFM0U+Aah9pvfigQvNyEekfimaKfANQ+03vxQ8UzRT4BqH2m9+KBC83IR6R+KZop8A1D7Te/FDxTNFPgGofab34oEKdYQhAhIQhAhIQhAhIQhAhIQhAhIRgk5jrJmv0SVqjNLmqxIMT75wzLOTKEuuHsSknJ9QjoBOwXLrtIRgHI4xmOLqQjoNQK2/blkVqvS7Tbz8hIuzDba87KlJSSM45Z44iu9C161gqlvO3HJWFTJ+jyzim5iYl23TsqSAVZHWEjAUDnGN8SoKSSZpc21h3myafM1hAKtPCNA0R1KktTLXcqsvKKkpmWd6malyraCVYBBB3ZBBjk6qal29pvJyM1X0TriJ14tNiVbStScDJUQVDd6M+iGjBIJOqt2u5KD2lua+i3aEcWnTjU/IS88wVdVMNpcRtDBwRkZEfdKgrOFZxx3w1ayWv3CMc4zHLoSEIR1CQhCBCQhCBCQhCBCQhCBCQhCBCQhCBCQhAwISEYhBdCw4pKE7SlBIHMnAjIiEul/QK3UtPEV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" alt="Foto Profilo" class="w-full h-full object-cover">
+                    <span id="display-avatar-initials" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white hidden">SB</span>
+                </div>
+            </div>
+
+            <!-- Nome & Bio -->
+            <h1 id="display-name" class="text-xl sm:text-2xl font-bold tracking-tight mb-1.5">Scuola Bilingue Infanzia Serena</h1>
+            <p id="display-bio" class="text-sm sm:text-base opacity-80 leading-relaxed max-w-xs mx-auto mb-8">Un luogo pensato per accompagnare ogni bambino nella scoperta, nella creatività e nell'autonomia. 🌱 Seguici su Instagram, TikTok e Facebook per vivere con noi le nostre giornate!</p>
+
+            <!-- Lista Pulsanti Social -->
+            <div class="space-y-3.5" id="social-links-container">
+
+                <!-- 1. Pulsante Instagram -->
+                <a id="link-instagram" href="https://www.instagram.com/scuolabilingueinfanziaserena?lqvp=eTB4dm91eGp0dHZ0" target="_blank" rel="noopener noreferrer"
+                   class="group relative flex items-center justify-between w-full p-4 rounded-2xl hover:bg-gradient-to-r hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] border hover:border-transparent font-semibold transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] bg-slate-900/5 border-slate-900/10 text-slate-900 hover:text-white">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 group-hover:bg-white/25 flex items-center justify-center transition-colors">
+                            <!-- Icona SVG Instagram -->
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <span class="block text-base leading-tight">Instagram</span>
+                            <span id="handle-instagram" class="block text-xs font-normal opacity-75 group-hover:opacity-95">@scuolabilingueinfanziaserena</span>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+
+                <!-- 2. Pulsante TikTok (nascosto finché non viene inserito un link valido) -->
+                <a id="link-tiktok" href="" target="_blank" rel="noopener noreferrer"
+                   class="group relative hidden items-center justify-between w-full p-4 rounded-2xl hover:bg-neutral-950 border hover:border-cyan-400/50 font-semibold transition-all duration-300 shadow-md hover:shadow-[0_0_25px_rgba(37,244,238,0.3)] hover:-translate-y-0.5 active:scale-[0.98] bg-slate-900/5 border-slate-900/10 text-slate-900 hover:text-white">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 group-hover:bg-gradient-to-tr group-hover:from-[#25F4EE] group-hover:to-[#FE2C55] flex items-center justify-center transition-colors">
+                            <!-- Icona SVG TikTok -->
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <span class="block text-base leading-tight">TikTok</span>
+                            <span id="handle-tiktok" class="block text-xs font-normal opacity-75 group-hover:opacity-95">Seguici su TikTok</span>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+
+                <!-- 3. Pulsante Facebook -->
+                <a id="link-facebook" href="https://www.facebook.com/share/1E7g5PrD61/" target="_blank" rel="noopener noreferrer"
+                   class="group relative flex items-center justify-between w-full p-4 rounded-2xl hover:bg-[#1877F2] border hover:border-transparent font-semibold transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] bg-slate-900/5 border-slate-900/10 text-slate-900 hover:text-white">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 group-hover:bg-white/25 flex items-center justify-center transition-colors">
+                            <!-- Icona SVG Facebook -->
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <span class="block text-base leading-tight">Facebook</span>
+                            <span id="handle-facebook" class="block text-xs font-normal opacity-75 group-hover:opacity-95">Seguici su Facebook</span>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-8 pt-4 border-t border-slate-900/10 text-xs opacity-60">
+                Scuola Bilingue Infanzia Serena · Salerno
+            </footer>
+        </div>
+    </main>
+
+    <!-- Pannello Modale di Personalizzazione -->
+    <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
+        <div class="relative w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700/80 text-slate-100 shadow-2xl p-6 sm:p-8 my-auto max-h-[90vh] overflow-y-auto">
+
+            <!-- Intestazione Pannello -->
+            <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-800">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Modifica Pagina Social</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Aggiorna testi, foto e link, oppure copia l'HTML per <code class="text-purple-300">index.html</code>.</p>
+                </div>
+                <button id="close-editor-btn" type="button" aria-label="Chiudi pannello" class="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+
+                <!-- Foto Profilo -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Foto Profilo</label>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-white transition-colors">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>Cambia Foto</span>
+                            <input type="file" id="input-avatar-file" accept="image/*" class="hidden">
+                        </label>
+                        <button type="button" id="remove-avatar-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-800/60 hover:bg-red-500/20 hover:text-red-300 border border-slate-700/60 text-xs font-medium text-slate-400 transition-colors">
+                            Mostra Iniziali
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nome e Bio -->
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nome Scuola / Profilo</label>
+                        <input type="text" id="input-name" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label for="input-bio" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Descrizione / Bio</label>
+                        <textarea id="input-bio" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Link e Sottotitoli / Handle Social -->
+                <div class="space-y-4 pt-3 border-t border-slate-800">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Link Social (i campi vuoti o non validi restano nascosti)</label>
+
+                    <!-- Instagram -->
+                    <div class="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-pink-400">Instagram</span>
+                            <label class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
+                                <input type="checkbox" id="toggle-instagram" class="rounded bg-slate-800 border-slate-600 text-purple-500 focus:ring-0">
+                                <span>Attivo</span>
+                            </label>
+                        </div>
+                        <input type="url" id="input-instagram" placeholder="https://www.instagram.com/..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                        <input type="text" id="input-handle-instagram" placeholder="Handle o sottotitolo (es. @scuolabilingueinfanziaserena)" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    </div>
+
+                    <!-- TikTok -->
+                    <div class="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-cyan-400">TikTok</span>
+                            <label class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
+                                <input type="checkbox" id="toggle-tiktok" class="rounded bg-slate-800 border-slate-600 text-purple-500 focus:ring-0">
+                                <span>Attivo</span>
+                            </label>
+                        </div>
+                        <input type="url" id="input-tiktok" placeholder="https://www.tiktok.com/@..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        <input type="text" id="input-handle-tiktok" placeholder="Handle o sottotitolo (es. Seguici su TikTok)" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    </div>
+
+                    <!-- Facebook -->
+                    <div class="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-blue-400">Facebook</span>
+                            <label class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
+                                <input type="checkbox" id="toggle-facebook" class="rounded bg-slate-800 border-slate-600 text-purple-500 focus:ring-0">
+                                <span>Attivo</span>
+                            </label>
+                        </div>
+                        <input type="url" id="input-facebook" placeholder="https://www.facebook.com/..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" id="input-handle-facebook" placeholder="Sottotitolo (es. Seguici su Facebook)" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- Selettore Tema -->
+                <div class="pt-3 border-t border-slate-800">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Tema Colore</label>
+                    <div class="grid grid-cols-4 gap-2.5" id="theme-selector">
+                        <button type="button" data-theme="light" class="theme-btn h-11 rounded-xl bg-gradient-to-br from-slate-100 via-purple-100 to-blue-100 border-2 border-white ring-2 ring-purple-500/50 transition-all" title="Chiaro Elegante"></button>
+                        <button type="button" data-theme="midnight" class="theme-btn h-11 rounded-xl bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 border-2 border-transparent hover:border-white/50 transition-all" title="Notte Viola"></button>
+                        <button type="button" data-theme="sunset" class="theme-btn h-11 rounded-xl bg-gradient-to-br from-rose-950 via-amber-950 to-slate-950 border-2 border-transparent hover:border-white/50 transition-all" title="Tramonto Caldo"></button>
+                        <button type="button" data-theme="ocean" class="theme-btn h-11 rounded-xl bg-gradient-to-br from-slate-950 via-cyan-950 to-blue-950 border-2 border-transparent hover:border-white/50 transition-all" title="Oceano Sereno"></button>
+                    </div>
+                </div>
+
+                <!-- Pulsanti Azione -->
+                <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row gap-3">
+                    <button type="button" id="copy-html-btn" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm shadow-lg transition-all active:scale-95">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span>Copia HTML per index.html</span>
+                    </button>
+                    <button type="button" id="done-editor-btn" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-colors">
+                        Fatto
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'scuola_serena_link_bio_v1';
+
+            // Foto profilo iniziale estratta dal codice fornito dall'utente
+            const INITIAL_AVATAR = document.getElementById('display-avatar-img').getAttribute('src') || '';
+
+            const THEMES = {
+                light: {
+                    body: 'min-h-screen flex items-center justify-center p-4 sm:p-6 transition-all duration-500 bg-gradient-to-br from-slate-100 via-purple-100 to-blue-100 text-slate-900 antialiased selection:bg-purple-500/20',
+                    card: 'relative overflow-hidden rounded-3xl bg-white/80 backdrop-blur-xl border border-white shadow-xl p-6 sm:p-8 text-center transition-all duration-300',
+                    isLight: true
+                },
+                midnight: {
+                    body: 'min-h-screen flex items-center justify-center p-4 sm:p-6 transition-all duration-500 bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white antialiased selection:bg-white/20',
+                    card: 'relative overflow-hidden rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl p-6 sm:p-8 text-center transition-all duration-300',
+                    isLight: false
+                },
+                sunset: {
+                    body: 'min-h-screen flex items-center justify-center p-4 sm:p-6 transition-all duration-500 bg-gradient-to-br from-rose-950 via-amber-950 to-slate-950 text-white antialiased selection:bg-white/20',
+                    card: 'relative overflow-hidden rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl p-6 sm:p-8 text-center transition-all duration-300',
+                    isLight: false
+                },
+                ocean: {
+                    body: 'min-h-screen flex items-center justify-center p-4 sm:p-6 transition-all duration-500 bg-gradient-to-br from-slate-950 via-cyan-950 to-blue-950 text-white antialiased selection:bg-white/20',
+                    card: 'relative overflow-hidden rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl p-6 sm:p-8 text-center transition-all duration-300',
+                    isLight: false
+                }
+            };
+
+            // Stato iniziale preconfigurato per Scuola Bilingue Infanzia Serena
+            let state = {
+                name: 'Scuola Bilingue Infanzia Serena',
+                bio: "Un luogo pensato per accompagnare ogni bambino nella scoperta, nella creatività e nell'autonomia. 🌱 Seguici su Instagram, TikTok e Facebook per vivere con noi le nostre giornate!",
+                avatarDataUrl: INITIAL_AVATAR,
+                instagramUrl: 'https://www.instagram.com/scuolabilingueinfanziaserena?lqvp=eTB4dm91eGp0dHZ0',
+                instagramHandle: '@scuolabilingueinfanziaserena',
+                showInstagram: true,
+                tiktokUrl: '',
+                tiktokHandle: 'Seguici su TikTok',
+                showTiktok: false,
+                facebookUrl: 'https://www.facebook.com/share/1E7g5PrD61/',
+                facebookHandle: 'Seguici su Facebook',
+                showFacebook: true,
+                theme: 'light'
+            };
+
+            const els = {
+                body: document.getElementById('page-body'),
+                card: document.getElementById('profile-card'),
+                displayAvatarImg: document.getElementById('display-avatar-img'),
+                displayAvatarInitials: document.getElementById('display-avatar-initials'),
+                displayName: document.getElementById('display-name'),
+                displayBio: document.getElementById('display-bio'),
+
+                linkInstagram: document.getElementById('link-instagram'),
+                handleInstagram: document.getElementById('handle-instagram'),
+                linkTiktok: document.getElementById('link-tiktok'),
+                handleTiktok: document.getElementById('handle-tiktok'),
+                linkFacebook: document.getElementById('link-facebook'),
+                handleFacebook: document.getElementById('handle-facebook'),
+
+                modal: document.getElementById('editor-modal'),
+                openBtn: document.getElementById('open-editor-btn'),
+                closeBtn: document.getElementById('close-editor-btn'),
+                doneBtn: document.getElementById('done-editor-btn'),
+                copyHtmlBtn: document.getElementById('copy-html-btn'),
+
+                inputAvatarFile: document.getElementById('input-avatar-file'),
+                removeAvatarBtn: document.getElementById('remove-avatar-btn'),
+                inputName: document.getElementById('input-name'),
+                inputBio: document.getElementById('input-bio'),
+
+                inputInstagram: document.getElementById('input-instagram'),
+                inputHandleInstagram: document.getElementById('input-handle-instagram'),
+                toggleInstagram: document.getElementById('toggle-instagram'),
+
+                inputTiktok: document.getElementById('input-tiktok'),
+                inputHandleTiktok: document.getElementById('input-handle-tiktok'),
+                toggleTiktok: document.getElementById('toggle-tiktok'),
+
+                inputFacebook: document.getElementById('input-facebook'),
+                inputHandleFacebook: document.getElementById('input-handle-facebook'),
+                toggleFacebook: document.getElementById('toggle-facebook'),
+
+                themeBtns: document.querySelectorAll('.theme-btn'),
+                toast: document.getElementById('toast-notification'),
+                toastMsg: document.getElementById('toast-message')
+            };
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        state = { ...state, ...parsed };
+                        if (!state.avatarDataUrl && parsed.avatarDataUrl !== '') {
+                            state.avatarDataUrl = INITIAL_AVATAR;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Errore durante il caricamento dei dati salvati:', err);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    console.warn('Errore durante il salvataggio locale:', err);
+                }
+            }
+
+            // Verifica se l'URL è compilato e valido (http/https o dominio riconoscibile)
+            function getValidUrl(rawUrl) {
+                if (!rawUrl || typeof rawUrl !== 'string') return '';
+                const trimmed = rawUrl.trim();
+                if (!trimmed || trimmed === '#') return '';
+                const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+                try {
+                    const parsed = new URL(candidate);
+                    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname.includes('.')) {
+                        return parsed.href;
+                    }
+                } catch (err) {
+                    return '';
+                }
+                return '';
+            }
+
+            // Estrae automaticamente l'handle dal percorso se l'utente non ha impostato un sottotitolo
+            function inferHandle(url, fallback) {
+                const valid = getValidUrl(url);
+                if (!valid) return fallback;
+                try {
+                    const parsed = new URL(valid);
+                    const segments = parsed.pathname.split('/').filter(Boolean);
+                    if (segments.length > 0) {
+                        const first = segments[0];
+                        if (!['share', 'profile.php', 'p', 'reel', 'reels', 'stories'].includes(first.toLowerCase())) {
+                            return first.startsWith('@') ? first : '@' + first;
+                        }
+                    }
+                } catch (err) {
+                    // Nessuna azione necessaria
+                }
+                return fallback;
+            }
+
+            function getInitials(name) {
+                if (!name || !name.trim()) return 'SB';
+                const parts = name.trim().split(/\s+/);
+                if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            }
+
+            function applyButtonVisibility(anchorEl, isVisible) {
+                if (isVisible) {
+                    anchorEl.classList.remove('hidden');
+                    anchorEl.classList.add('flex');
+                } else {
+                    anchorEl.classList.add('hidden');
+                    anchorEl.classList.remove('flex');
+                }
+            }
+
+            function renderUI() {
+                const currentTheme = THEMES[state.theme] || THEMES.light;
+
+                // Nome e Bio
+                els.displayName.textContent = state.name.trim() || 'Scuola Bilingue Infanzia Serena';
+                els.displayBio.textContent = state.bio;
+
+                // Foto profilo o iniziali
+                if (state.avatarDataUrl) {
+                    els.displayAvatarImg.src = state.avatarDataUrl;
+                    els.displayAvatarImg.classList.remove('hidden');
+                    els.displayAvatarInitials.classList.add('hidden');
+                } else {
+                    els.displayAvatarImg.classList.add('hidden');
+                    els.displayAvatarInitials.classList.remove('hidden');
+                    els.displayAvatarInitials.textContent = getInitials(state.name);
+                }
+
+                // Instagram
+                const igUrl = getValidUrl(state.instagramUrl);
+                const igActive = Boolean(state.showInstagram && igUrl);
+                els.linkInstagram.href = igUrl || '#';
+                els.handleInstagram.textContent = (state.instagramHandle || '').trim() || inferHandle(igUrl, 'Seguici su Instagram');
+                applyButtonVisibility(els.linkInstagram, igActive);
+
+                // TikTok (nascosto finché non c'è un link valido e attivo)
+                const ttUrl = getValidUrl(state.tiktokUrl);
+                const ttActive = Boolean(state.showTiktok && ttUrl);
+                els.linkTiktok.href = ttUrl || '#';
+                els.handleTiktok.textContent = (state.tiktokHandle || '').trim() || inferHandle(ttUrl, 'Seguici su TikTok');
+                applyButtonVisibility(els.linkTiktok, ttActive);
+
+                // Facebook
+                const fbUrl = getValidUrl(state.facebookUrl);
+                const fbActive = Boolean(state.showFacebook && fbUrl);
+                els.linkFacebook.href = fbUrl || '#';
+                els.handleFacebook.textContent = (state.facebookHandle || '').trim() || inferHandle(fbUrl, 'Seguici su Facebook');
+                applyButtonVisibility(els.linkFacebook, fbActive);
+
+                // Tema pagina e card
+                els.body.className = currentTheme.body;
+                els.card.className = currentTheme.card;
+
+                // Adatta contrasto pulsante "Modifica"
+                if (currentTheme.isLight) {
+                    els.openBtn.className = 'fixed top-4 right-4 sm:top-6 sm:right-6 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/10 hover:bg-slate-900/20 backdrop-blur-md border border-slate-900/15 text-xs sm:text-sm font-medium text-slate-900 shadow-sm transition-all duration-200 active:scale-95';
+                } else {
+                    els.openBtn.className = 'fixed top-4 right-4 sm:top-6 sm:right-6 z-40 flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-medium text-white shadow-lg transition-all duration-200 active:scale-95';
+                }
+
+                // Adatta contrasto pulsanti social
+                [els.linkInstagram, els.linkTiktok, els.linkFacebook].forEach(btn => {
+                    if (currentTheme.isLight) {
+                        btn.classList.remove('bg-white/10', 'border-white/15', 'text-white');
+                        btn.classList.add('bg-slate-900/5', 'border-slate-900/10', 'text-slate-900', 'hover:text-white');
+                    } else {
+                        btn.classList.add('bg-white/10', 'border-white/15', 'text-white');
+                        btn.classList.remove('bg-slate-900/5', 'border-slate-900/10', 'text-slate-900', 'hover:text-white');
+                    }
+                });
+
+                // Evidenzia tema selezionato nel pannello
+                els.themeBtns.forEach(btn => {
+                    if (btn.dataset.theme === state.theme) {
+                        btn.classList.add('border-white', 'ring-2', 'ring-purple-500');
+                        btn.classList.remove('border-transparent');
+                    } else {
+                        btn.classList.remove('border-white', 'ring-2', 'ring-purple-500');
+                        btn.classList.add('border-transparent');
+                    }
+                });
+            }
+
+            function syncInputsWithState() {
+                els.inputName.value = state.name;
+                els.inputBio.value = state.bio;
+
+                els.inputInstagram.value = state.instagramUrl;
+                els.inputHandleInstagram.value = state.instagramHandle;
+                els.toggleInstagram.checked = state.showInstagram;
+
+                els.inputTiktok.value = state.tiktokUrl;
+                els.inputHandleTiktok.value = state.tiktokHandle;
+                els.toggleTiktok.checked = state.showTiktok;
+
+                els.inputFacebook.value = state.facebookUrl;
+                els.inputHandleFacebook.value = state.facebookHandle;
+                els.toggleFacebook.checked = state.showFacebook;
+            }
+
+            let toastTimer;
+            function showToast(message) {
+                els.toastMsg.textContent = message;
+                els.toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    els.toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                }, 3000);
+            }
+
+            function openModal() {
+                syncInputsWithState();
+                els.modal.classList.remove('hidden');
+                els.modal.classList.add('flex');
+            }
+
+            function closeModal() {
+                els.modal.classList.add('hidden');
+                els.modal.classList.remove('flex');
+                showToast('Modifiche salvate!');
+            }
+
+            els.openBtn.addEventListener('click', openModal);
+            els.closeBtn.addEventListener('click', closeModal);
+            els.doneBtn.addEventListener('click', closeModal);
+            els.modal.addEventListener('click', (e) => {
+                if (e.target === els.modal) closeModal();
+            });
+
+            // Aggiornamento in tempo reale dei campi
+            els.inputName.addEventListener('input', (e) => {
+                state.name = e.target.value;
+                saveState();
+                renderUI();
+            });
+
+            els.inputBio.addEventListener('input', (e) => {
+                state.bio = e.target.value;
+                saveState();
+                renderUI();
+            });
+
+            els.inputInstagram.addEventListener('input', (e) => {
+                state.instagramUrl = e.target.value;
+                if (getValidUrl(state.instagramUrl) && !els.toggleInstagram.checked) {
+                    state.showInstagram = true;
+                    els.toggleInstagram.checked = true;
+                }
+                saveState();
+                renderUI();
+            });
+
+            els.inputHandleInstagram.addEventListener('input', (e) => {
+                state.instagramHandle = e.target.value;
+                saveState();
+                renderUI();
+            });
+
+            els.toggleInstagram.addEventListener('change', (e) => {
+                state.showInstagram = e.target.checked;
+                saveState();
+                renderUI();
+            });
+
+            els.inputTiktok.addEventListener('input', (e) => {
+                state.tiktokUrl = e.target.value;
+                if (getValidUrl(state.tiktokUrl) && !els.toggleTiktok.checked) {
+                    state.showTiktok = true;
+                    els.toggleTiktok.checked = true;
+                }
+                saveState();
+                renderUI();
+            });
+
+            els.inputHandleTiktok.addEventListener('input', (e) => {
+                state.tiktokHandle = e.target.value;
+                saveState();
+                renderUI();
+            });
+
+            els.toggleTiktok.addEventListener('change', (e) => {
+                state.showTiktok = e.target.checked;
+                saveState();
+                renderUI();
+            });
+
+            els.inputFacebook.addEventListener('input', (e) => {
+                state.facebookUrl = e.target.value;
+                if (getValidUrl(state.facebookUrl) && !els.toggleFacebook.checked) {
+                    state.showFacebook = true;
+                    els.toggleFacebook.checked = true;
+                }
+                saveState();
+                renderUI();
+            });
+
+            els.inputHandleFacebook.addEventListener('input', (e) => {
+                state.facebookHandle = e.target.value;
+                saveState();
+                renderUI();
+            });
+
+            els.toggleFacebook.addEventListener('change', (e) => {
+                state.showFacebook = e.target.checked;
+                saveState();
+                renderUI();
+            });
+
+            // Selezione tema
+            els.themeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.theme = btn.dataset.theme;
+                    saveState();
+                    renderUI();
+                });
+            });
+
+            // Caricamento e ridimensionamento immagine profilo
+            els.inputAvatarFile.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            const maxSize = 256;
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > height) {
+                                if (width > maxSize) {
+                                    height *= maxSize / width;
+                                    width = maxSize;
+                                }
+                            } else {
+                                if (height > maxSize) {
+                                    width *= maxSize / height;
+                                    height = maxSize;
+                                }
+                            }
+
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+
+                            state.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                            saveState();
+                            renderUI();
+                            showToast('Foto profilo aggiornata!');
+                        } catch (err) {
+                            showToast('Impossibile elaborare l\'immagine.');
+                        }
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            els.removeAvatarBtn.addEventListener('click', () => {
+                state.avatarDataUrl = '';
+                els.inputAvatarFile.value = '';
+                saveState();
+                renderUI();
+                showToast('Iniziali visualizzate');
+            });
+
+            // Esporta HTML pulito pronto per index.html su GitHub Pages
+            els.copyHtmlBtn.addEventListener('click', () => {
+                const cloneDoc = document.documentElement.cloneNode(true);
+
+                // Rimuovi elementi dell'editor e notifica toast per lasciare solo la pagina finale
+                const editorBtn = cloneDoc.querySelector('#open-editor-btn');
+                const editorModal = cloneDoc.querySelector('#editor-modal');
+                const toastEl = cloneDoc.querySelector('#toast-notification');
+                const scriptTag = cloneDoc.querySelector('body > script');
+
+                if (editorBtn) editorBtn.remove();
+                if (editorModal) editorModal.remove();
+                if (toastEl) toastEl.remove();
+                if (scriptTag) scriptTag.remove();
+
+                // Pulisci eventuali classi di stato del toast rimasto in clonazione se necessario
+                const titleEl = cloneDoc.querySelector('title');
+                if (titleEl) {
+                    titleEl.textContent = `${state.name.trim() || 'Scuola Bilingue Infanzia Serena'} | Link Social`;
+                }
+
+                const cleanHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+
+                const textarea = document.createElement('textarea');
+                textarea.value = cleanHtml;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                try {
+                    document.execCommand('copy');
+                    showToast('HTML pulito copiato per index.html!');
+                } catch (err) {
+                    showToast('Copia non riuscita in questo browser.');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            });
+
+            loadState();
+            renderUI();
+        });
+    </script>
+</body>
+</html>
